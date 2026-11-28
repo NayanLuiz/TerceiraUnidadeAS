@@ -1,0 +1,86 @@
+### transacoes-service — rode com a extensão REST Client (VS Code) ou no IntelliJ.
+### Ordem sugerida: conta, transações, listagens, remoção. Contrato em docs/05-apis.md.
+@base = http://localhost:8081
+@usuario = 1
+
+### Saúde (sem header)
+GET {{base}}/actuator/health
+
+### CT01 — criar conta
+POST {{base}}/contas
+X-Usuario-Id: {{usuario}}
+Content-Type: application/json
+
+{ "nome": "Nubank", "tipo": "CORRENTE", "saldoInicialCentavos": 150000 }
+
+### Listar contas com saldo atual
+GET {{base}}/contas
+X-Usuario-Id: {{usuario}}
+
+### Despesa (publica TRANSACAO_CRIADA)
+POST {{base}}/transacoes
+X-Usuario-Id: {{usuario}}
+Content-Type: application/json
+
+{
+  "contaId": 1,
+  "descricao": "Supermercado",
+  "valorCentavos": 29000,
+  "natureza": "DESPESA",
+  "categoria": "ALIMENTACAO",
+  "data": "2026-11-28"
+}
+
+### Receita
+POST {{base}}/transacoes
+X-Usuario-Id: {{usuario}}
+Content-Type: application/json
+
+{
+  "contaId": 1,
+  "descricao": "Salário",
+  "valorCentavos": 500000,
+  "natureza": "RECEITA",
+  "categoria": "SALARIO",
+  "data": "2026-11-05"
+}
+
+### Listar transações do mês (filtros opcionais: contaId, categoria)
+GET {{base}}/transacoes?mes=2026-11
+X-Usuario-Id: {{usuario}}
+
+### Listar só Alimentação da conta 1
+GET {{base}}/transacoes?mes=2026-11&contaId=1&categoria=ALIMENTACAO
+X-Usuario-Id: {{usuario}}
+
+### Consultar por id
+GET {{base}}/transacoes/1
+X-Usuario-Id: {{usuario}}
+
+### Remover (publica TRANSACAO_REMOVIDA)
+DELETE {{base}}/transacoes/1
+X-Usuario-Id: {{usuario}}
+
+### CT02 — valor zero: 400 com erro em valorCentavos
+POST {{base}}/transacoes
+X-Usuario-Id: {{usuario}}
+Content-Type: application/json
+
+{ "contaId": 1, "descricao": "Teste", "valorCentavos": 0, "natureza": "DESPESA", "categoria": "OUTROS", "data": "2026-11-28" }
+
+### CT03 — data futura: 400
+POST {{base}}/transacoes
+X-Usuario-Id: {{usuario}}
+Content-Type: application/json
+
+{ "contaId": 1, "descricao": "Teste", "valorCentavos": 100, "natureza": "DESPESA", "categoria": "OUTROS", "data": "2099-01-01" }
+
+### CT04 — conta do usuário 1 usada pelo usuário 2: 404
+POST {{base}}/transacoes
+X-Usuario-Id: 2
+Content-Type: application/json
+
+{ "contaId": 1, "descricao": "Teste", "valorCentavos": 100, "natureza": "DESPESA", "categoria": "OUTROS", "data": "2026-11-28" }
+
+### CT05 — sem X-Usuario-Id: 400
+GET {{base}}/contas

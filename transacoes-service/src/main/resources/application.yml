@@ -19,6 +19,13 @@ spring:
     port: ${RABBITMQ_PORT:5672}
     username: ${RABBITMQ_USER:financas}
     password: ${RABBITMQ_PASSWORD:financas}
+    # Com o RabbitMQ fora, a publicação falha rápido e o POST continua respondendo (docs/03, resiliência).
+    connection-timeout: 3s
+
+app:
+  cors:
+    # Origens do app Flutter Web em desenvolvimento (RNF11). A porta muda a cada `flutter run`.
+    origens: ${CORS_ORIGENS:http://localhost:*,http://127.0.0.1:*}
 
 management:
   endpoints:

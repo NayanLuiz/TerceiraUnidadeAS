@@ -23,18 +23,19 @@ TerceiraUnidadePDM/
 │       │   │   ├── TransacoesApplication.java
 │       │   │   ├── controllers/            # TransacaoController, ContaController, ApiExceptionHandler
 │       │   │   ├── services/               # TransacaoService, ContaService
-│       │   │   ├── repositories/           # TransacaoRepository, ContaRepository
+│       │   │   ├── repositories/           # TransacaoRepository, ContaRepository, MovimentoConta (soma para o saldo)
 │       │   │   ├── models/                 # Transacao, Conta, TipoConta, Natureza, Categoria
 │       │   │   ├── dto/                    # NovaContaRequest, ContaResponse, NovaTransacaoRequest, TransacaoResponse
 │       │   │   ├── messaging/              # EventPublisher, RabbitEventPublisher, TransacaoEvent, TipoEvento
 │       │   │   ├── exceptions/             # RecursoNaoEncontradoException, RegraNegocioException
-│       │   │   └── config/                 # RabbitConfig, CorsConfig
+│       │   │   └── config/                 # RabbitConfig, CorsConfig, ClockConfig
 │       │   └── resources/
 │       │       ├── application.yml
 │       │       └── database/migration/     # V1__init.sql
 │       └── test/java/br/ufrn/pdm/transacoes/
-│           ├── services/                   # TransacaoServiceTest (com FakeEventPublisher)
-│           └── controllers/                # TransacaoControllerTest (@WebMvcTest)
+│           ├── services/                   # TransacaoServiceTest (com FakeEventPublisher), ContaServiceTest
+│           ├── controllers/                # TransacaoControllerTest, ContaControllerTest (@WebMvcTest)
+│           └── messaging/                  # FakeEventPublisher
 ├── alertas-service/
 │   ├── Dockerfile
 │   ├── pom.xml

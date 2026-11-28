@@ -85,7 +85,9 @@ Plano B: se algo falhar ao vivo, tenha um vídeo curto gravado da demo completa.
 
 _Preencher durante a implementação, para o slide da apresentação._
 
--
+- **(A)** O Spring Boot 4 usa Jackson 3 (pacote `tools.jackson`). O conversor JSON do RabbitMQ é o `JacksonJsonMessageConverter`, e não o `Jackson2JsonMessageConverter` que aparece na maioria dos tutoriais.
+- **(A)** Para testar o produtor antes da fila de B existir, foi preciso criar uma fila temporária ligada a `transacao.*`. O RabbitMQ 4 recusa filas não duráveis, então a fila temporária precisou ser durável.
+- **(A)** Com o RabbitMQ parado, o `POST /transacoes` ainda responde 201, mas demora cerca de 8 s. O tempo vai na resolução de DNS do host `rabbitmq` dentro do Docker.
 -
 
 ## Pontos de melhoria
