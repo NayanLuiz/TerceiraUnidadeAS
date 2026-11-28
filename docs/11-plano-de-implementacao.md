@@ -81,9 +81,9 @@ O contrato do evento ([04](04-comunicacao-eventos.md)) e as APIs ([05](05-apis.m
 
 ## Fase 3 — Integração (A + B)
 
-- [ ] **A** — `Dockerfile` dos dois serviços
-- [ ] **A + B** — `docker compose up -d --build` sobe tudo do zero
-- [ ] **A** — Rodar CT01–CT06 (transações) ([10](10-testes-e-roteiro-demo.md))
+- [x] **A** — `Dockerfile` dos dois serviços
+- [ ] **A + B** — `docker compose up -d --build` sobe tudo do zero. Lado A conferido em 28/11: depois de `docker compose down -v`, o build sem cache e a subida dos 5 containers funcionaram, e os dois `/actuator/health` responderam `UP`. Falta repetir com o `definitions.json` e o `alertas-service` de B.
+- [x] **A** — Rodar CT01–CT06 (transações) ([10](10-testes-e-roteiro-demo.md)). O script `./infra/ct-transacoes.sh` roda os seis casos contra o compose e sai com código 1 se algum falhar. Todos passaram em 28/11.
 - [ ] **B** — Rodar CT07–CT18 e CT21–CT22 (alertas e eventos)
 - [ ] **A + B** — Rodar CT19 e CT20 (resiliência) juntos, já ensaiando a demo
 

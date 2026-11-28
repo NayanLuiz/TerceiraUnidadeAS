@@ -8,7 +8,7 @@
 | Unitário — services | `TransacaoService` com `FakeEventPublisher`. `AlertaService` com repositories mockados. | JUnit 5 + Mockito |
 | Controller | Validação de entrada, status HTTP, formato de erro | `@WebMvcTest` + MockMvc |
 | Integração (opcional) | Serviço + Postgres + RabbitMQ reais | Testcontainers |
-| Manual / aceitação | Cenários abaixo via `requests.http`, curl ou app | — |
+| Manual / aceitação | Cenários abaixo via `requests.http`, curl ou app. CT01–CT06 também rodam em `./infra/ct-transacoes.sh`. | — |
 
 Meta mínima (RNF10): todas as regras e os dois services principais cobertos por testes unitários.
 
