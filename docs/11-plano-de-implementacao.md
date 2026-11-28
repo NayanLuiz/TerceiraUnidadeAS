@@ -1,0 +1,118 @@
+# 11 — Plano de implementação
+
+Data de entrega: _(preencher)_ · Data da apresentação: _(preencher)_
+
+## Divisão entre 2 pessoas
+
+A divisão é **vertical**: cada pessoa é dona de um microsserviço do banco até as telas do app que o consomem. Assim cada uma explica a própria parte na apresentação.
+
+| | Pessoa A — _(nome)_ | Pessoa B — _(nome)_ |
+|---|---|---|
+| Microsserviço | `transacoes-service` (produtor) | `alertas-service` (consumidor) |
+| Infra | `docker-compose.yml`, `Dockerfile` dos dois serviços | `definitions.json` do RabbitMQ (topologia, retry, DLQ) |
+| SOLID / padrão | DIP (`EventPublisher`) | OCP + Strategy (`RegraAlerta`) |
+| App Flutter | Base do app (projeto, navegação, config de URLs, cliente HTTP) + telas Contas e Transações | Telas Orçamentos e Alertas |
+| Apresentação | Consolida os slides, opera o app na demo | Grava o vídeo plano B, opera terminal e painel do RabbitMQ na demo |
+| Juntos | Fase 3 (integração e casos de teste), revisão cruzada de PRs, ensaio | |
+
+**Por que essa divisão equilibra.** O `alertas-service` tem mais lógica (regras, idempotência, retry e DLQ). Em troca, A fica com a infra geral e a base do app Flutter.
+
+**Revisão cruzada.** Todo PR de A é revisado por B e vice-versa. Assim os dois conhecem o código inteiro para a apresentação.
+
+## Como trabalhar em paralelo sem esperar o outro
+
+O contrato do evento ([04](04-comunicacao-eventos.md)) e as APIs ([05](05-apis.md)) já estão fechados. Ninguém precisa esperar o outro terminar:
+
+- **B testa o consumidor sem o produtor pronto.** Publique o JSON de exemplo do doc 04 direto no exchange `financas.events` pelo painel do RabbitMQ (*Exchanges → financas.events → Publish message*), com routing key `transacao.criada`.
+- **A testa o produtor sem o consumidor pronto.** Confira as mensagens acumulando na fila `alertas.transacoes` pelo painel (*Queues → Get messages*).
+- **As telas do app podem começar com dados falsos.** O repository devolve uma lista fixa até a API existir.
+
+## Ordem e marcos
+
+| Marco | Quem | Entrega | Destrava |
+|---|---|---|---|
+| M1 | A | Fase 0: repositório, projetos gerados, infra subindo | Todo o resto |
+| M1 | B | `definitions.json` com a fila `alertas.transacoes` e a DLQ | Testes de produtor e consumidor |
+| M2 | A | `POST /transacoes` publicando evento real | Teste ponta a ponta |
+| M2 | B | Listener processando evento e gerando alerta | Teste ponta a ponta |
+| M3 | A + B | Fase 3: tudo em `docker compose`, CT01–CT22 rodados | Demo |
+| M4 | A + B | App completo, slides, ensaio | Apresentação |
+
+## Fase 0 — Preparação (A, com B no RabbitMQ)
+
+- [ ] **A + B** — Confirmar a stack ([ADR-003](12-decisoes.md#adr-003--spring-boot-e-java-21))
+- [ ] **A** — `git init`, criar o repositório no GitHub, adicionar B
+- [ ] **A** — `.gitignore` (Java, Maven, Flutter, IDEs)
+- [ ] **A** — Gerar os dois projetos no Spring Initializr (Maven, Java 21, Spring Boot 4.x). Dependências: Spring Web, Spring Data JPA, PostgreSQL Driver, Flyway Migration, Spring for RabbitMQ, Validation, Spring Boot Actuator.
+- [ ] **A** — Criar a estrutura de pacotes dos dois serviços ([08](08-estrutura-e-convencoes.md))
+- [ ] **A** — `docker-compose.yml` com RabbitMQ e os dois Postgres
+- [ ] **B** — `infra/rabbitmq/rabbitmq.conf` e `definitions.json` (exportado do painel)
+- [ ] **A + B** — Verificar: `docker compose up -d` sobe a infra e o painel mostra a fila `alertas.transacoes`
+
+## Fase 1 — `transacoes-service` (A)
+
+- [ ] `V1__init.sql` (tabelas `conta` e `transacao`)
+- [ ] Models: `Conta`, `Transacao`, enums `TipoConta`, `Natureza`, `Categoria`
+- [ ] Repositories, com consulta de saldo atual
+- [ ] `ContaService` e `ContaController` (RF01, RF02)
+- [ ] `TransacaoService`, com validações RN01–RN04
+- [ ] `TransacaoController` (RF03–RF06) e DTOs
+- [ ] `ApiExceptionHandler` com `ProblemDetail` e header `X-Usuario-Id` obrigatório
+- [ ] `EventPublisher`, `RabbitEventPublisher`, `TransacaoEvent` e publicação pós-commit (RF07, RF08)
+- [ ] `CorsConfig`
+- [ ] Testes: `TransacaoServiceTest` com `FakeEventPublisher`, `TransacaoControllerTest`
+- [ ] `requests.http`
+- [ ] Verificar: criar uma transação e ver a mensagem chegar na fila pelo painel
+
+## Fase 2 — `alertas-service` (B)
+
+- [ ] `V1__init.sql` (`orcamento`, `gasto_mensal`, `alerta`, `evento_processado`)
+- [ ] Models e repositories
+- [ ] `OrcamentoService` e `OrcamentoController` (RF09–RF11), com gasto e percentual
+- [ ] `RegraAlerta`, `ContextoAvaliacao` e as três regras (RN12–RN14)
+- [ ] Testes unitários de cada regra, incluindo as bordas da tabela CT10–CT14
+- [ ] `AlertaService`: idempotência, atualização do gasto, aplicação das regras (RF12, RF13)
+- [ ] `TransacaoEventListener` e `RabbitConfig`, com retry e DLQ (argumentos iguais aos do `definitions.json`)
+- [ ] `AlertaController` (RF14, RF15)
+- [ ] `CorsConfig`, `ApiExceptionHandler`. Pode copiar o de A, já que cada serviço tem sua cópia.
+- [ ] Testes: `AlertaServiceTest` (evento duplicado, remoção com piso zero, receita ignorada)
+- [ ] `requests.http`
+- [ ] Verificar: evento publicado pelo painel gera gasto e alerta no banco
+
+## Fase 3 — Integração (A + B)
+
+- [ ] **A** — `Dockerfile` dos dois serviços
+- [ ] **A + B** — `docker compose up -d --build` sobe tudo do zero
+- [ ] **A** — Rodar CT01–CT06 (transações) ([10](10-testes-e-roteiro-demo.md))
+- [ ] **B** — Rodar CT07–CT18 e CT21–CT22 (alertas e eventos)
+- [ ] **A + B** — Rodar CT19 e CT20 (resiliência) juntos, já ensaiando a demo
+
+## Fase 4 — App Flutter
+
+- [ ] **A** — Projeto em `app-flutter/`, navegação inferior, URLs via `--dart-define`
+- [ ] **A** — Cliente HTTP base com timeout e erro "serviço indisponível" (RF17), usado pelas duas APIs
+- [ ] **A** — `TransacoesApi` + tela Contas (lista com saldo + cadastro)
+- [ ] **A** — Tela Transações (lista do mês + formulário + remover)
+- [ ] **B** — `AlertasApi` + tela Orçamentos (lista com barra de progresso + cadastro/edição)
+- [ ] **B** — Tela Alertas (lista, marcar como lido, contador de não lidos na navegação)
+
+B começa as telas quando a base do app (as duas primeiras tarefas de A) estiver na `main`.
+
+## Fase 5 — Apresentação
+
+- [ ] **A** — Preencher a linha DIP da tabela "Arquivo" em [07](07-solid-e-padroes.md)
+- [ ] **B** — Preencher as linhas OCP, Strategy e Observer em [07](07-solid-e-padroes.md)
+- [ ] **A + B** — Preencher "Dificuldades encontradas" em [10](10-testes-e-roteiro-demo.md), cada um com as suas
+- [ ] **A + B** — Cada um faz os slides das partes que vai falar
+- [ ] **A** — Consolidar os slides na ordem do roteiro
+- [ ] **B** — Gravar vídeo da demo como plano B
+- [ ] **A + B** — Ensaiar o roteiro completo pelo menos uma vez, cronometrado
+
+## Definição de pronto
+
+Uma tarefa está pronta quando:
+
+1. o código está na `main` via PR revisado pela outra pessoa;
+2. os testes do serviço passam (`./mvnw test`);
+3. `docker compose up --build` continua subindo tudo;
+4. a documentação foi atualizada, se o comportamento mudou em relação ao que está aqui.
