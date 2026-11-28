@@ -41,7 +41,7 @@ Meta mínima (RNF10): todas as regras e os dois services principais cobertos por
 
 ## Roteiro da demonstração
 
-Duração-alvo: 10 a 12 minutos. Antes de começar, rode `docker compose down -v && docker compose up -d --build`, para partir de bancos vazios.
+A = Nayan Luiz, B = Guga. Duração-alvo: 10 a 12 minutos. Antes de começar, rode `docker compose down -v && docker compose up -d --build`, para partir de bancos vazios.
 
 Deixe abertos:
 

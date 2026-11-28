@@ -6,7 +6,7 @@ Data de entrega: _(preencher)_ · Data da apresentação: _(preencher)_
 
 A divisão é **vertical**: cada pessoa é dona de um microsserviço do banco até as telas do app que o consomem. Assim cada uma explica a própria parte na apresentação.
 
-| | Pessoa A — _(nome)_ | Pessoa B — _(nome)_ |
+| | Pessoa A — Nayan Luiz | Pessoa B — Guga |
 |---|---|---|
 | Microsserviço | `transacoes-service` (produtor) | `alertas-service` (consumidor) |
 | Infra | `docker-compose.yml`, `Dockerfile` dos dois serviços | `definitions.json` do RabbitMQ (topologia, retry, DLQ) |

@@ -15,8 +15,8 @@ Os serviços se comunicam **de forma assíncrona via RabbitMQ**: toda transaçã
 
 | Integrante | Frente principal |
 |---|---|
-| A — _(nome)_ | `transacoes-service` + Docker Compose + base do app e telas Contas/Transações |
-| B — _(nome)_ | `alertas-service` + topologia RabbitMQ + telas Orçamentos/Alertas |
+| A — Nayan Luiz (NayanLuiz) | `transacoes-service` + Docker Compose + base do app e telas Contas/Transações |
+| B — Guga (gugucazhiz) | `alertas-service` + topologia RabbitMQ + telas Orçamentos/Alertas |
 
 Detalhes em [docs/11-plano-de-implementacao.md](docs/11-plano-de-implementacao.md).
 
