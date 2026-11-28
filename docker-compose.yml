@@ -58,6 +58,8 @@ services:
       DB_USER: transacoes
       DB_PASSWORD: transacoes
       RABBITMQ_HOST: rabbitmq
+      # "Hoje" (RN03) e o mês padrão de GET /transacoes seguem o fuso do usuário, não UTC.
+      TZ: America/Sao_Paulo
     depends_on:
       transacoes-db: { condition: service_healthy }
       rabbitmq: { condition: service_healthy }

@@ -167,6 +167,7 @@ docker compose up -d --build
 docker compose ps                      # todos "healthy"/"running"
 curl localhost:8081/actuator/health
 curl localhost:8082/actuator/health
+./infra/ct-transacoes.sh               # CT01–CT06 do transacoes-service (precisa de curl e jq)
 ```
 
 **Só a infra em container, serviços pela IDE** (durante o desenvolvimento):

@@ -23,18 +23,20 @@ TerceiraUnidadePDM/
 │       │   │   ├── TransacoesApplication.java
 │       │   │   ├── controllers/            # TransacaoController, ContaController, ApiExceptionHandler
 │       │   │   ├── services/               # TransacaoService, ContaService
-│       │   │   ├── repositories/           # TransacaoRepository, ContaRepository
+│       │   │   ├── repositories/           # TransacaoRepository, ContaRepository, MovimentoConta (soma para o saldo)
 │       │   │   ├── models/                 # Transacao, Conta, TipoConta, Natureza, Categoria
-│       │   │   ├── dto/                    # NovaContaRequest, ContaResponse, NovaTransacaoRequest, TransacaoResponse
+│       │   │   ├── dto/                    # NovaContaRequest, ContaResponse, NovaTransacaoRequest, TransacaoResponse, ErroCampo
 │       │   │   ├── messaging/              # EventPublisher, RabbitEventPublisher, TransacaoEvent, TipoEvento
 │       │   │   ├── exceptions/             # RecursoNaoEncontradoException, RegraNegocioException
-│       │   │   └── config/                 # RabbitConfig, CorsConfig
+│       │   │   └── config/                 # RabbitConfig, CorsConfig, ClockConfig
 │       │   └── resources/
 │       │       ├── application.yml
 │       │       └── database/migration/     # V1__init.sql
 │       └── test/java/br/ufrn/pdm/transacoes/
-│           ├── services/                   # TransacaoServiceTest (com FakeEventPublisher)
-│           └── controllers/                # TransacaoControllerTest (@WebMvcTest)
+│           ├── services/                   # TransacaoServiceTest (com FakeEventPublisher), ContaServiceTest
+│           ├── controllers/                # TransacaoControllerTest, ContaControllerTest (@WebMvcTest)
+│           ├── messaging/                  # FakeEventPublisher, RabbitEventPublisherTest
+│           └── config/                     # RabbitConfigTest (formato da mensagem)
 ├── alertas-service/
 │   ├── Dockerfile
 │   ├── pom.xml
@@ -87,7 +89,7 @@ A estrutura atende ao item 6.1 do enunciado: cada microsserviço tem `models/`, 
 | DTOs | `record` Java, com Bean Validation (`@NotBlank`, `@Positive`, `@PastOrPresent`, `@Size`) |
 | Entidades | Classes JPA em `models/`, enums com `@Enumerated(EnumType.STRING)` |
 | Injeção | Por construtor, campos `final`. Nunca `@Autowired` em campo. |
-| Transações de banco | `@Transactional` só em métodos de service |
+| Transações de banco | `@Transactional` em métodos de service. Exceção: query `@Modifying` do repository que precisa de commit antes de publicar evento (`TransacaoRepository.removerDoUsuario`). |
 | Erros | Services lançam exceções de `exceptions/`. Um `@RestControllerAdvice` (`ApiExceptionHandler`) converte para `ProblemDetail`. |
 | Usuário | `@RequestHeader("X-Usuario-Id") Long usuarioId` no controller, repassado ao service |
 | Dinheiro | `long` em centavos, nunca `double` |

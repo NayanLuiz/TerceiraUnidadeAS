@@ -106,7 +106,7 @@ Estes pontos alimentam o slide de "pontos de melhoria" da apresentação.
 
 | Limitação | Melhoria possível |
 |---|---|
-| Se o RabbitMQ cair entre o commit e a publicação, o evento se perde. | **Transactional Outbox**: gravar o evento numa tabela `outbox` na mesma transação e publicar por um job agendado. |
+| Se o RabbitMQ cair entre o commit e a publicação, o evento se perde. O mesmo vale para eventos ainda na fila de envio em memória se o processo morrer. | **Transactional Outbox**: gravar o evento numa tabela `outbox` na mesma transação e publicar por um job agendado. |
 | Ordem de eventos não é garantida com retry. Uma remoção processada antes da criação deixaria o gasto errado. | Número de versão por transação, ou processar fora de ordem com reconciliação. Na prática o risco é baixo porque o consumidor roda com concorrência 1. |
 | Sem autenticação. | Serviço de autenticação com JWT e validação do token em cada serviço. |
 | App chama cada serviço diretamente. | API Gateway (Spring Cloud Gateway) com uma única URL e roteamento. |

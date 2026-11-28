@@ -113,7 +113,13 @@ Leva os mesmos campos, com os valores da transação removida. Assim o consumido
 
 - A publicação acontece **depois do commit** da transação no banco. Assim nunca se publica evento de algo que não foi salvo.
   - `TransacaoService.criar(...)` salva pelo repository (transação de banco própria) e só depois chama `eventPublisher.publicar(...)`.
+  - `TransacaoService.remover(...)` apaga com `DELETE ... WHERE id = ? AND usuario_id = ?` e só publica se a linha saiu. Com dois DELETE simultâneos da mesma transação, um recebe 204 e o outro 404, e sai **um** `TRANSACAO_REMOVIDA`.
+- O envio ao RabbitMQ roda numa thread própria (`eventosExecutor` em `RabbitConfig`), não na thread da requisição. O `POST` e o `DELETE` respondem sem esperar o broker.
+  - Uma única thread envia, então os eventos saem na ordem em que foram gerados.
+  - A fila dessa thread fica em memória, com até 1000 eventos. Cheia, o evento é descartado e logado.
+  - No desligamento, o serviço espera até 10 s para enviar o que ainda está na fila.
 - Se a publicação falhar, o erro é registrado em log com o `eventId` e a resposta HTTP continua 201. Ver a limitação em [03](03-arquitetura.md#limitações-conhecidas-e-melhorias).
+- A mensagem leva só o JSON e `content_type: application/json`. O header `__TypeId__`, que o Spring AMQP põe por padrão com o nome da classe Java, é desligado: o consumidor lê o JSON pelo contrato, não por classe.
 - Log: `Evento publicado eventId=... tipo=TRANSACAO_CRIADA transacaoId=42`.
 
 ## Lado consumidor (`alertas-service`)

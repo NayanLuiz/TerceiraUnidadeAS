@@ -8,7 +8,7 @@
 | Unitário — services | `TransacaoService` com `FakeEventPublisher`. `AlertaService` com repositories mockados. | JUnit 5 + Mockito |
 | Controller | Validação de entrada, status HTTP, formato de erro | `@WebMvcTest` + MockMvc |
 | Integração (opcional) | Serviço + Postgres + RabbitMQ reais | Testcontainers |
-| Manual / aceitação | Cenários abaixo via `requests.http`, curl ou app | — |
+| Manual / aceitação | Cenários abaixo via `requests.http`, curl ou app. CT01–CT06 também rodam em `./infra/ct-transacoes.sh`. | — |
 
 Meta mínima (RNF10): todas as regras e os dois services principais cobertos por testes unitários.
 
@@ -85,7 +85,9 @@ Plano B: se algo falhar ao vivo, tenha um vídeo curto gravado da demo completa.
 
 _Preencher durante a implementação, para o slide da apresentação._
 
--
+- **(A)** O Spring Boot 4 usa Jackson 3 (pacote `tools.jackson`). O conversor JSON do RabbitMQ é o `JacksonJsonMessageConverter`, e não o `Jackson2JsonMessageConverter` que aparece na maioria dos tutoriais.
+- **(A)** Para testar o produtor antes da fila de B existir, foi preciso criar uma fila temporária ligada a `transacao.*`. O RabbitMQ 4 recusa filas não duráveis, então a fila temporária precisou ser durável.
+- **(A)** Com o RabbitMQ parado, o `POST /transacoes` respondia 201, mas demorava cerca de 8 s, por causa da resolução de DNS do host `rabbitmq` dentro do Docker. A correção foi enviar os eventos numa thread separada: o `POST` responde sem esperar o broker.
 -
 
 ## Pontos de melhoria

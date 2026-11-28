@@ -28,6 +28,8 @@
 }
 ```
 
+Regras conferidas no service que dizem respeito a um campo (data futura, valor zero) usam o mesmo formato, com `erros`. Assim o app trata do mesmo jeito o erro do Bean Validation e o do service.
+
 | Status | Quando |
 |---|---|
 | 400 | Validação de campo, header ausente, regra de negócio violada (data futura, categoria `SALARIO` em orçamento) |
@@ -120,7 +122,7 @@ Resposta `200 OK`: lista de transações ordenada por `data` desc e, em seguida,
 
 ### `DELETE /transacoes/{id}` — remover (RF06, RF08)
 
-`204 No Content`, ou `404`. Efeito colateral: publica `TRANSACAO_REMOVIDA`.
+`204 No Content`, ou `404`. Efeito colateral: publica `TRANSACAO_REMOVIDA`. Dois DELETE simultâneos da mesma transação: um recebe 204, o outro 404, e só um evento é publicado.
 
 ---
 

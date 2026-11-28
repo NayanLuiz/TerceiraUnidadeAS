@@ -51,18 +51,18 @@ O contrato do evento ([04](04-comunicacao-eventos.md)) e as APIs ([05](05-apis.m
 
 ## Fase 1 — `transacoes-service` (A)
 
-- [ ] `V1__init.sql` (tabelas `conta` e `transacao`)
-- [ ] Models: `Conta`, `Transacao`, enums `TipoConta`, `Natureza`, `Categoria`
-- [ ] Repositories, com consulta de saldo atual
-- [ ] `ContaService` e `ContaController` (RF01, RF02)
-- [ ] `TransacaoService`, com validações RN01–RN04
-- [ ] `TransacaoController` (RF03–RF06) e DTOs
-- [ ] `ApiExceptionHandler` com `ProblemDetail` e header `X-Usuario-Id` obrigatório
-- [ ] `EventPublisher`, `RabbitEventPublisher`, `TransacaoEvent` e publicação pós-commit (RF07, RF08)
-- [ ] `CorsConfig`
-- [ ] Testes: `TransacaoServiceTest` com `FakeEventPublisher`, `TransacaoControllerTest`
-- [ ] `requests.http`
-- [ ] Verificar: criar uma transação e ver a mensagem chegar na fila pelo painel
+- [x] `V1__init.sql` (tabelas `conta` e `transacao`)
+- [x] Models: `Conta`, `Transacao`, enums `TipoConta`, `Natureza`, `Categoria`
+- [x] Repositories, com consulta de saldo atual
+- [x] `ContaService` e `ContaController` (RF01, RF02)
+- [x] `TransacaoService`, com validações RN01–RN04
+- [x] `TransacaoController` (RF03–RF06) e DTOs
+- [x] `ApiExceptionHandler` com `ProblemDetail` e header `X-Usuario-Id` obrigatório
+- [x] `EventPublisher`, `RabbitEventPublisher`, `TransacaoEvent` e publicação pós-commit (RF07, RF08)
+- [x] `CorsConfig`
+- [x] Testes: `TransacaoServiceTest` com `FakeEventPublisher`, `TransacaoControllerTest` (também `ContaServiceTest` e `ContaControllerTest`: 35 testes)
+- [x] `requests.http`
+- [x] Verificar: criar uma transação e ver a mensagem chegar na fila pelo painel. Conferido com uma fila temporária ligada a `transacao.*`, porque `alertas.transacoes` só existe depois do `definitions.json` de B. CT01–CT06 também passaram no container.
 
 ## Fase 2 — `alertas-service` (B)
 
@@ -81,9 +81,9 @@ O contrato do evento ([04](04-comunicacao-eventos.md)) e as APIs ([05](05-apis.m
 
 ## Fase 3 — Integração (A + B)
 
-- [ ] **A** — `Dockerfile` dos dois serviços
-- [ ] **A + B** — `docker compose up -d --build` sobe tudo do zero
-- [ ] **A** — Rodar CT01–CT06 (transações) ([10](10-testes-e-roteiro-demo.md))
+- [x] **A** — `Dockerfile` dos dois serviços
+- [ ] **A + B** — `docker compose up -d --build` sobe tudo do zero. Lado A conferido em 28/11: depois de `docker compose down -v`, o build sem cache e a subida dos 5 containers funcionaram, e os dois `/actuator/health` responderam `UP`. Falta repetir com o `definitions.json` e o `alertas-service` de B.
+- [x] **A** — Rodar CT01–CT06 (transações) ([10](10-testes-e-roteiro-demo.md)). O script `./infra/ct-transacoes.sh` roda os seis casos contra o compose e sai com código 1 se algum falhar. Todos passaram em 28/11.
 - [ ] **B** — Rodar CT07–CT18 e CT21–CT22 (alertas e eventos)
 - [ ] **A + B** — Rodar CT19 e CT20 (resiliência) juntos, já ensaiando a demo
 
