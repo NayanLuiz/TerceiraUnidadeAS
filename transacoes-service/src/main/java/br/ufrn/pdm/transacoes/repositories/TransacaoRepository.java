@@ -3,8 +3,10 @@ package br.ufrn.pdm.transacoes.repositories;
 import br.ufrn.pdm.transacoes.models.Categoria;
 import br.ufrn.pdm.transacoes.models.Transacao;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -13,6 +15,16 @@ import java.util.Optional;
 public interface TransacaoRepository extends JpaRepository<Transacao, Long> {
 
     Optional<Transacao> findByIdAndUsuarioId(Long id, Long usuarioId);
+
+    /**
+     * Apaga a transação se ela for do usuário e devolve quantas linhas saíram (0 ou 1).
+     * Tem transação própria, como o {@code save}, para o commit acontecer antes de o service
+     * publicar o evento. Com dois DELETE simultâneos, o Postgres trava a linha e só um recebe 1.
+     */
+    @Modifying
+    @Transactional
+    @Query("DELETE FROM Transacao t WHERE t.id = :id AND t.usuarioId = :usuarioId")
+    int removerDoUsuario(@Param("id") Long id, @Param("usuarioId") Long usuarioId);
 
     /** Transações do usuário no intervalo [inicio, fim], com filtros opcionais (null = sem filtro). */
     @Query("""

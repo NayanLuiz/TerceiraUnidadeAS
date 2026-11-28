@@ -89,13 +89,27 @@ class TransacaoControllerTest {
     }
 
     @Test
-    void regraDeNegocioDoServiceResponde400() throws Exception {
-        when(service.criar(eq(1L), any())).thenThrow(new RegraNegocioException("A data da transação não pode ser futura."));
+    void regraDeCampoDoServiceResponde400NoMesmoFormatoDoValid() throws Exception {
+        when(service.criar(eq(1L), any())).thenThrow(new RegraNegocioException("data", "não pode ser futura"));
 
         mvc.perform(post("/transacoes").header("X-Usuario-Id", "1")
                         .contentType(MediaType.APPLICATION_JSON).content(VALIDA))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.detail").value("A data da transação não pode ser futura."));
+                .andExpect(jsonPath("$.detail").value("Um ou mais campos são inválidos."))
+                .andExpect(jsonPath("$.erros.length()").value(1))
+                .andExpect(jsonPath("$.erros[0].campo").value("data"))
+                .andExpect(jsonPath("$.erros[0].mensagem").value("não pode ser futura"));
+    }
+
+    @Test
+    void regraSemCampoDoServiceResponde400SoComDetail() throws Exception {
+        when(service.criar(eq(1L), any())).thenThrow(new RegraNegocioException("Regra qualquer."));
+
+        mvc.perform(post("/transacoes").header("X-Usuario-Id", "1")
+                        .contentType(MediaType.APPLICATION_JSON).content(VALIDA))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.detail").value("Regra qualquer."))
+                .andExpect(jsonPath("$.erros").doesNotExist());
     }
 
     @Test

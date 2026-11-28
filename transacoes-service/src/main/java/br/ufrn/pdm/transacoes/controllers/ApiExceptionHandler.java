@@ -1,5 +1,6 @@
 package br.ufrn.pdm.transacoes.controllers;
 
+import br.ufrn.pdm.transacoes.dto.ErroCampo;
 import br.ufrn.pdm.transacoes.exceptions.RecursoNaoEncontradoException;
 import br.ufrn.pdm.transacoes.exceptions.RegraNegocioException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -23,7 +24,6 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
 
 import java.net.URI;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Converte exceções em Problem Details (RFC 9457, RNF07), com textos em português.
@@ -41,7 +41,11 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(RegraNegocioException.class)
     ProblemDetail regraNegocio(RegraNegocioException e, HttpServletRequest request) {
-        return problema(HttpStatus.BAD_REQUEST, "Requisição inválida", e.getMessage(), request.getRequestURI());
+        if (e.getCampo() == null) {
+            return problema(HttpStatus.BAD_REQUEST, "Requisição inválida", e.getMessage(), request.getRequestURI());
+        }
+        // Mesmo formato do @Valid: quem chama não precisa saber qual camada recusou.
+        return camposInvalidos(List.of(new ErroCampo(e.getCampo(), e.getMensagemCampo())), request.getRequestURI());
     }
 
     @ExceptionHandler(Exception.class)
@@ -55,14 +59,11 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     @Override
     protected ResponseEntity<Object> handleMethodArgumentNotValid(MethodArgumentNotValidException e,
             HttpHeaders headers, HttpStatusCode status, WebRequest request) {
-        ProblemDetail p = problema(HttpStatus.BAD_REQUEST, "Requisição inválida",
-                "Um ou mais campos são inválidos.", caminho(request));
-        List<Map<String, String>> erros = e.getBindingResult().getFieldErrors().stream()
-                .map(f -> Map.of("campo", f.getField(),
-                        "mensagem", f.getDefaultMessage() == null ? "inválido" : f.getDefaultMessage()))
+        List<ErroCampo> erros = e.getBindingResult().getFieldErrors().stream()
+                .map(f -> new ErroCampo(f.getField(),
+                        f.getDefaultMessage() == null ? "inválido" : f.getDefaultMessage()))
                 .toList();
-        p.setProperty("erros", erros);
-        return ResponseEntity.badRequest().body(p);
+        return ResponseEntity.badRequest().body(camposInvalidos(erros, caminho(request)));
     }
 
     /** Header X-Usuario-Id ausente (CT05) e outros erros de binding. */
@@ -91,6 +92,13 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             HttpHeaders headers, HttpStatusCode status, WebRequest request) {
         return ResponseEntity.badRequest().body(problema(HttpStatus.BAD_REQUEST, "Requisição inválida",
                 "Corpo da requisição ilegível ou com valores inválidos.", caminho(request)));
+    }
+
+    private static ProblemDetail camposInvalidos(List<ErroCampo> erros, String caminho) {
+        ProblemDetail p = problema(HttpStatus.BAD_REQUEST, "Requisição inválida",
+                "Um ou mais campos são inválidos.", caminho);
+        p.setProperty("erros", erros);
+        return p;
     }
 
     private static ProblemDetail problema(HttpStatus status, String titulo, String detalhe, String caminho) {

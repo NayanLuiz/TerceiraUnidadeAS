@@ -152,11 +152,12 @@ class TransacaoServiceTest {
         Transacao existente = comId(new Transacao(USUARIO, CONTA, "Supermercado", 29000,
                 Natureza.DESPESA, Categoria.ALIMENTACAO, HOJE, Instant.EPOCH), 42L);
         when(transacaoRepository.findByIdAndUsuarioId(42L, USUARIO)).thenReturn(Optional.of(existente));
+        when(transacaoRepository.removerDoUsuario(42L, USUARIO)).thenReturn(1);
 
         service.remover(USUARIO, 42L);
 
         InOrder ordem = inOrder(transacaoRepository);
-        ordem.verify(transacaoRepository).delete(existente);
+        ordem.verify(transacaoRepository).removerDoUsuario(42L, USUARIO);
         TransacaoEvent evento = publisher.publicados().getFirst();
         assertThat(evento.tipo()).isEqualTo(TipoEvento.TRANSACAO_REMOVIDA);
         assertThat(evento.transacaoId()).isEqualTo(42L);
@@ -170,8 +171,36 @@ class TransacaoServiceTest {
         when(transacaoRepository.findByIdAndUsuarioId(42L, 2L)).thenReturn(Optional.empty());
 
         assertThatThrownBy(() -> service.remover(2L, 42L)).isInstanceOf(RecursoNaoEncontradoException.class);
-        verify(transacaoRepository, never()).delete(any());
+        verify(transacaoRepository, never()).removerDoUsuario(any(), any());
         assertThat(publisher.publicados()).isEmpty();
+    }
+
+    @Test
+    void segundoDeleteSimultaneoRespondeNaoEncontradaSemPublicarDeNovo() {
+        // Os dois DELETE acharam a transação no buscar, mas a linha já foi apagada pelo outro.
+        Transacao existente = comId(new Transacao(USUARIO, CONTA, "Supermercado", 29000,
+                Natureza.DESPESA, Categoria.ALIMENTACAO, HOJE, Instant.EPOCH), 42L);
+        when(transacaoRepository.findByIdAndUsuarioId(42L, USUARIO)).thenReturn(Optional.of(existente));
+        when(transacaoRepository.removerDoUsuario(42L, USUARIO)).thenReturn(0);
+
+        assertThatThrownBy(() -> service.remover(USUARIO, 42L)).isInstanceOf(RecursoNaoEncontradoException.class);
+        assertThat(publisher.publicados()).isEmpty();
+    }
+
+    @Test
+    void criadaEmDaTransacaoEOcorridoEmDoEventoSaoOMesmoInstante() {
+        Transacao salva = service.criar(USUARIO, despesa(100, HOJE));
+
+        assertThat(publisher.publicados().getFirst().ocorridoEm()).isEqualTo(salva.getCriadaEm());
+    }
+
+    @Test
+    void regraDeCampoIndicaQualCampoFalhou() {
+        assertThatThrownBy(() -> service.criar(USUARIO, despesa(100, HOJE.plusDays(1))))
+                .isInstanceOfSatisfying(RegraNegocioException.class, e -> {
+                    assertThat(e.getCampo()).isEqualTo("data");
+                    assertThat(e.getMensagemCampo()).isEqualTo("não pode ser futura");
+                });
     }
 
     @Test

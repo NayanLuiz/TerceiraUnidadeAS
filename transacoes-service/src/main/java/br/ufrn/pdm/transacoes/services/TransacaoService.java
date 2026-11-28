@@ -48,29 +48,37 @@ public class TransacaoService {
     /** RF03 + RF07: valida, salva (commit) e depois publica TRANSACAO_CRIADA. */
     public Transacao criar(Long usuarioId, NovaTransacaoRequest dados) {
         if (dados.valorCentavos() == null || dados.valorCentavos() <= 0) {
-            throw new RegraNegocioException("O valor da transação deve ser maior que zero.");      // RN01
+            throw new RegraNegocioException("valorCentavos", "deve ser maior que zero");                 // RN01
         }
         String descricao = dados.descricao() == null ? "" : dados.descricao().strip();
         if (descricao.isEmpty() || descricao.length() > DESCRICAO_MAX) {
-            throw new RegraNegocioException(
-                    "A descrição deve ter de 1 a " + DESCRICAO_MAX + " caracteres.");             // RN02
+            throw new RegraNegocioException("descricao", "deve ter de 1 a " + DESCRICAO_MAX + " caracteres"); // RN02
         }
-        if (dados.natureza() == null || dados.categoria() == null || dados.data() == null) {
-            throw new RegraNegocioException("Natureza, categoria e data são obrigatórias.");
+        if (dados.natureza() == null) {
+            throw new RegraNegocioException("natureza", "é obrigatória");
+        }
+        if (dados.categoria() == null) {
+            throw new RegraNegocioException("categoria", "é obrigatória");
+        }
+        if (dados.data() == null) {
+            throw new RegraNegocioException("data", "é obrigatória");
         }
         if (dados.data().isAfter(LocalDate.now(clock))) {
-            throw new RegraNegocioException("A data da transação não pode ser futura.");          // RN03
+            throw new RegraNegocioException("data", "não pode ser futura");                              // RN03
         }
-        if (dados.contaId() == null
-                || contaRepository.findByIdAndUsuarioId(dados.contaId(), usuarioId).isEmpty()) {
-            throw new RecursoNaoEncontradoException("Conta não encontrada.");                     // RN04
+        if (dados.contaId() == null) {
+            throw new RegraNegocioException("contaId", "é obrigatório");
+        }
+        if (contaRepository.findByIdAndUsuarioId(dados.contaId(), usuarioId).isEmpty()) {
+            throw new RecursoNaoEncontradoException("Conta não encontrada.");                            // RN04
         }
 
+        Instant agora = agora();
         Transacao salva = transacaoRepository.save(new Transacao(
                 usuarioId, dados.contaId(), descricao, dados.valorCentavos(),
-                dados.natureza(), dados.categoria(), dados.data(), agora()));
+                dados.natureza(), dados.categoria(), dados.data(), agora));
 
-        eventPublisher.publicar(TransacaoEvent.criada(salva, agora()));
+        eventPublisher.publicar(TransacaoEvent.criada(salva, agora));
         return salva;
     }
 
@@ -86,10 +94,18 @@ public class TransacaoService {
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Transação não encontrada."));
     }
 
-    /** RF06 + RF08: remove (commit) e depois publica TRANSACAO_REMOVIDA com os valores removidos. */
+    /**
+     * RF06 + RF08: remove (commit) e depois publica TRANSACAO_REMOVIDA com os valores removidos.
+     *
+     * <p>Só publica se esta chamada apagou a linha. Com dois DELETE simultâneos (toque duplo no app),
+     * os dois passam pelo {@code buscar}, mas só um apaga: o outro recebe 404 e não gera um segundo
+     * evento, que faria o alertas-service subtrair o gasto duas vezes.
+     */
     public void remover(Long usuarioId, Long id) {
         Transacao transacao = buscar(usuarioId, id);
-        transacaoRepository.delete(transacao);
+        if (transacaoRepository.removerDoUsuario(id, usuarioId) == 0) {
+            throw new RecursoNaoEncontradoException("Transação não encontrada.");
+        }
         eventPublisher.publicar(TransacaoEvent.removida(transacao, agora()));
     }
 

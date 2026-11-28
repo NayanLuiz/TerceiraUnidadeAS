@@ -38,10 +38,13 @@ public class ContaService {
     public ContaResponse criar(Long usuarioId, NovaContaRequest dados) {
         String nome = dados.nome() == null ? "" : dados.nome().strip();
         if (nome.isEmpty() || nome.length() > NOME_MAX) {
-            throw new RegraNegocioException("O nome da conta deve ter de 1 a " + NOME_MAX + " caracteres.");
+            throw new RegraNegocioException("nome", "deve ter de 1 a " + NOME_MAX + " caracteres");
         }
-        if (dados.tipo() == null || dados.saldoInicialCentavos() == null) {
-            throw new RegraNegocioException("Tipo e saldo inicial são obrigatórios.");
+        if (dados.tipo() == null) {
+            throw new RegraNegocioException("tipo", "é obrigatório");
+        }
+        if (dados.saldoInicialCentavos() == null) {
+            throw new RegraNegocioException("saldoInicialCentavos", "é obrigatório");
         }
         Instant agora = Instant.now(clock).truncatedTo(ChronoUnit.SECONDS);
         Conta salva = contaRepository.save(
