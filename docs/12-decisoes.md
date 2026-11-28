@@ -39,11 +39,11 @@ Cada decisão registra o contexto, o que foi decidido e o que se ganha e perde c
 
 ## ADR-003 — Spring Boot e Java 21
 
-**Status:** Proposta — **confirmar com o grupo**
+**Status:** Aceita (28/11/2026)
 
 **Contexto.** Os serviços precisam de camadas claras, injeção de dependência (para mostrar DIP) e integração com Postgres e RabbitMQ.
 
-**Decisão.** Java 21 e Spring Boot 4.x, com Spring Web, Data JPA, AMQP, Validation, Actuator e Flyway. Build com Maven.
+**Decisão.** Java 21 e Spring Boot 4.x (4.2.0 no início do projeto), com Spring Web, Data JPA, AMQP, Validation, Actuator e Flyway. Build com Maven.
 
 **Alternativa.** NestJS (TypeScript) com TypeORM e `@golevelup/nestjs-rabbitmq` ou `amqplib`. A arquitetura, o contrato de eventos, as APIs e o modelo de dados desta documentação continuam valendo. Mudariam só a [estrutura de pastas](08-estrutura-e-convencoes.md) e os exemplos de código. Escolher NestJS se a maioria do grupo tiver mais familiaridade com TypeScript do que com Java.
 

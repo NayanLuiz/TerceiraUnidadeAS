@@ -1,6 +1,6 @@
 # 11 — Plano de implementação
 
-Data de entrega: _(preencher)_ · Data da apresentação: _(preencher)_
+Data de entrega: **30/11/2026** · Data da apresentação: _(preencher)_
 
 ## Divisão entre 2 pessoas
 
@@ -40,12 +40,12 @@ O contrato do evento ([04](04-comunicacao-eventos.md)) e as APIs ([05](05-apis.m
 
 ## Fase 0 — Preparação (A, com B no RabbitMQ)
 
-- [ ] **A + B** — Confirmar a stack ([ADR-003](12-decisoes.md#adr-003--spring-boot-e-java-21))
-- [ ] **A** — `git init`, criar o repositório no GitHub, adicionar B
-- [ ] **A** — `.gitignore` (Java, Maven, Flutter, IDEs)
-- [ ] **A** — Gerar os dois projetos no Spring Initializr (Maven, Java 21, Spring Boot 4.x). Dependências: Spring Web, Spring Data JPA, PostgreSQL Driver, Flyway Migration, Spring for RabbitMQ, Validation, Spring Boot Actuator.
-- [ ] **A** — Criar a estrutura de pacotes dos dois serviços ([08](08-estrutura-e-convencoes.md))
-- [ ] **A** — `docker-compose.yml` com RabbitMQ e os dois Postgres
+- [x] **A + B** — Confirmar a stack ([ADR-003](12-decisoes.md#adr-003--spring-boot-e-java-21))
+- [x] **A** — `git init`, criar o repositório no GitHub, adicionar B
+- [x] **A** — `.gitignore` (Java, Maven, Flutter, IDEs)
+- [x] **A** — Gerar os dois projetos no Spring Initializr (Maven, Java 21, Spring Boot 4.2.0). Dependências: Spring Web, Spring Data JPA, PostgreSQL Driver, Flyway Migration, Spring for RabbitMQ, Validation, Spring Boot Actuator.
+- [x] **A** — Criar a estrutura de pacotes dos dois serviços ([08](08-estrutura-e-convencoes.md))
+- [x] **A** — `docker-compose.yml` com RabbitMQ e os dois Postgres, `application.yml` e `Dockerfile` dos dois serviços (os volumes do RabbitMQ estão comentados até B criar os arquivos)
 - [ ] **B** — `infra/rabbitmq/rabbitmq.conf` e `definitions.json` (exportado do painel)
 - [ ] **A + B** — Verificar: `docker compose up -d` sobe a infra e o painel mostra a fila `alertas.transacoes`
 

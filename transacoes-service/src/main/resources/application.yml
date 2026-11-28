@@ -1,0 +1,27 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: transacoes-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5433/transacoes}
+    username: ${DB_USER:transacoes}
+    password: ${DB_PASSWORD:transacoes}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    locations: classpath:database/migration
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:financas}
+    password: ${RABBITMQ_PASSWORD:financas}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

@@ -1,0 +1,39 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: alertas-service
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5434/alertas}
+    username: ${DB_USER:alertas}
+    password: ${DB_PASSWORD:alertas}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+  flyway:
+    locations: classpath:database/migration
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:financas}
+    password: ${RABBITMQ_PASSWORD:financas}
+    # Retry e DLQ do consumidor — ver docs/04-comunicacao-eventos.md#retry-e-dlq
+    listener:
+      simple:
+        acknowledge-mode: auto
+        concurrency: 1
+        max-concurrency: 1
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1000ms
+          multiplier: 2.0
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
