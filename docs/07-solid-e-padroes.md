@@ -7,9 +7,9 @@ O enunciado exige **pelo menos 1 princípio SOLID** e **pelo menos 1 padrão de 
 | Item | Tipo | Onde | Arquivo (preencher) |
 |---|---|---|---|
 | DIP — Dependency Inversion | SOLID | `TransacaoService` depende de `EventPublisher` | |
-| OCP — Open/Closed | SOLID | `AlertaService` aceita novas `RegraAlerta` sem mudar | |
-| Strategy | Padrão | Regras de alerta intercambiáveis | |
-| Observer (publish/subscribe) | Padrão | Produtor e consumidor desacoplados pelo RabbitMQ | |
+| OCP — Open/Closed | SOLID | `AlertaService` aceita novas `RegraAlerta` sem mudar | `alertas-service/.../services/AlertaService.java:36` (lista injetada) e `:103` (`avaliarRegras`) |
+| Strategy | Padrão | Regras de alerta intercambiáveis | `alertas-service/.../rules/RegraAlerta.java:12` + `ProximoDoTetoRule`, `TetoEstouradoRule`, `GastoAltoRule` |
+| Observer (publish/subscribe) | Padrão | Produtor e consumidor desacoplados pelo RabbitMQ | `alertas-service/.../messaging/TransacaoEventListener.java:35` (inscrição na fila) e `infra/rabbitmq/definitions.json` (binding `transacao.*`) |
 
 ---
 

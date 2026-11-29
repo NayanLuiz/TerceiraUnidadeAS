@@ -1,0 +1,76 @@
+### alertas-service — rode com a extensão REST Client (VS Code) ou no IntelliJ.
+### Ordem sugerida: orçamento, despesas pelo transacoes-service (ou evento pelo painel), listagens.
+### Contrato em docs/05-apis.md. Casos CT07–CT22 automatizados em infra/ct-alertas.sh.
+@base = http://localhost:8082
+@usuario = 1
+
+### Saúde (sem header)
+GET {{base}}/actuator/health
+
+### Criar orçamento (RF09)
+POST {{base}}/orcamentos
+X-Usuario-Id: {{usuario}}
+Content-Type: application/json
+
+{ "categoria": "ALIMENTACAO", "limiteCentavos": 100000 }
+
+### CT22 — de novo na mesma categoria: 409
+POST {{base}}/orcamentos
+X-Usuario-Id: {{usuario}}
+Content-Type: application/json
+
+{ "categoria": "ALIMENTACAO", "limiteCentavos": 100000 }
+
+### RN08 — SALARIO não tem orçamento: 400
+POST {{base}}/orcamentos
+X-Usuario-Id: {{usuario}}
+Content-Type: application/json
+
+{ "categoria": "SALARIO", "limiteCentavos": 100000 }
+
+### Listar orçamentos com gasto do mês atual (RF10)
+GET {{base}}/orcamentos
+X-Usuario-Id: {{usuario}}
+
+### Listar orçamentos de outro mês
+GET {{base}}/orcamentos?mes=2026-10
+X-Usuario-Id: {{usuario}}
+
+### Alterar limite (RF11)
+PUT {{base}}/orcamentos/1
+X-Usuario-Id: {{usuario}}
+Content-Type: application/json
+
+{ "limiteCentavos": 120000 }
+
+### Remover orçamento (RF11)
+DELETE {{base}}/orcamentos/1
+X-Usuario-Id: {{usuario}}
+
+### Listar todos os alertas (RF14)
+GET {{base}}/alertas
+X-Usuario-Id: {{usuario}}
+
+### Só os não lidos
+GET {{base}}/alertas?naoLidos=true
+X-Usuario-Id: {{usuario}}
+
+### CT21 — marcar como lido (RF15)
+PATCH {{base}}/alertas/1/lido
+X-Usuario-Id: {{usuario}}
+
+### CT05 — sem header: 400
+GET {{base}}/alertas
+
+### Publicar evento direto no exchange, sem o transacoes-service (painel: financas/financas).
+### Troque o eventId para não cair na idempotência; repita igual para testar o CT17.
+POST http://localhost:15672/api/exchanges/%2F/financas.events/publish
+Authorization: Basic financas financas
+Content-Type: application/json
+
+{
+  "routing_key": "transacao.criada",
+  "properties": { "content_type": "application/json", "delivery_mode": 2 },
+  "payload_encoding": "string",
+  "payload": "{\"eventId\":\"7f1c2a4e-9b0d-4c55-8a51-2f0e6d3b9c11\",\"tipo\":\"TRANSACAO_CRIADA\",\"versao\":1,\"ocorridoEm\":\"2026-11-28T14:03:12Z\",\"transacaoId\":42,\"usuarioId\":1,\"descricao\":\"Supermercado\",\"categoria\":\"ALIMENTACAO\",\"natureza\":\"DESPESA\",\"valorCentavos\":29000,\"data\":\"2026-11-28\"}"
+}

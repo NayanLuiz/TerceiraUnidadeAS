@@ -28,7 +28,9 @@ spring:
         default-requeue-rejected: false
         retry:
           enabled: true
-          max-attempts: 3
+          # 3 tentativas = a primeira + 2 retentativas (1 s, depois 2 s). No Spring Boot 4 a propriedade
+          # max-attempts foi trocada por max-retries e é ignorada: sem isto seriam 4 tentativas.
+          max-retries: 2
           initial-interval: 1000ms
           multiplier: 2.0
 

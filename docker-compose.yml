@@ -7,15 +7,11 @@ services:
   rabbitmq:
     image: rabbitmq:4-management
     ports: ["5672:5672", "15672:15672"]
-    environment:
-      # Usuário usado enquanto o definitions.json não existe.
-      # Quando o arquivo de definições for carregado, ele precisa conter este mesmo usuário.
-      RABBITMQ_DEFAULT_USER: financas
-      RABBITMQ_DEFAULT_PASS: financas
+    # Topologia (exchanges, filas, DLQ) e usuário financas/financas vêm do definitions.json,
+    # carregado na inicialização. Assim a fila alertas.transacoes existe antes do primeiro evento.
     volumes:
-      # TODO (Pessoa B): descomentar depois de criar infra/rabbitmq/rabbitmq.conf e definitions.json
-      # - ./infra/rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
-      # - ./infra/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json:ro
+      - ./infra/rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+      - ./infra/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json:ro
       - rabbitmq-data:/var/lib/rabbitmq
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
@@ -72,6 +68,8 @@ services:
       DB_USER: alertas
       DB_PASSWORD: alertas
       RABBITMQ_HOST: rabbitmq
+      # Mês padrão de GET /orcamentos segue o fuso do usuário, igual ao transacoes-service.
+      TZ: America/Sao_Paulo
     depends_on:
       alertas-db: { condition: service_healthy }
       rabbitmq: { condition: service_healthy }

@@ -46,8 +46,8 @@ O contrato do evento ([04](04-comunicacao-eventos.md)) e as APIs ([05](05-apis.m
 - [x] **A** — Gerar os dois projetos no Spring Initializr (Maven, Java 21, Spring Boot 4.2.0). Dependências: Spring Web, Spring Data JPA, PostgreSQL Driver, Flyway Migration, Spring for RabbitMQ, Validation, Spring Boot Actuator.
 - [x] **A** — Criar a estrutura de pacotes dos dois serviços ([08](08-estrutura-e-convencoes.md))
 - [x] **A** — `docker-compose.yml` com RabbitMQ e os dois Postgres, `application.yml` e `Dockerfile` dos dois serviços (os volumes do RabbitMQ estão comentados até B criar os arquivos)
-- [ ] **B** — `infra/rabbitmq/rabbitmq.conf` e `definitions.json` (exportado do painel)
-- [ ] **A + B** — Verificar: `docker compose up -d` sobe a infra e o painel mostra a fila `alertas.transacoes`
+- [x] **B** — `infra/rabbitmq/rabbitmq.conf` e `definitions.json` (exportado do painel)
+- [x] **A + B** — Verificar: `docker compose up -d` sobe a infra e o painel mostra a fila `alertas.transacoes`
 
 ## Fase 1 — `transacoes-service` (A)
 
@@ -66,26 +66,26 @@ O contrato do evento ([04](04-comunicacao-eventos.md)) e as APIs ([05](05-apis.m
 
 ## Fase 2 — `alertas-service` (B)
 
-- [ ] `V1__init.sql` (`orcamento`, `gasto_mensal`, `alerta`, `evento_processado`)
-- [ ] Models e repositories
-- [ ] `OrcamentoService` e `OrcamentoController` (RF09–RF11), com gasto e percentual
-- [ ] `RegraAlerta`, `ContextoAvaliacao` e as três regras (RN12–RN14)
-- [ ] Testes unitários de cada regra, incluindo as bordas da tabela CT10–CT14
-- [ ] `AlertaService`: idempotência, atualização do gasto, aplicação das regras (RF12, RF13)
-- [ ] `TransacaoEventListener` e `RabbitConfig`, com retry e DLQ (argumentos iguais aos do `definitions.json`)
-- [ ] `AlertaController` (RF14, RF15)
-- [ ] `CorsConfig`, `ApiExceptionHandler`. Pode copiar o de A, já que cada serviço tem sua cópia.
-- [ ] Testes: `AlertaServiceTest` (evento duplicado, remoção com piso zero, receita ignorada)
-- [ ] `requests.http`
-- [ ] Verificar: evento publicado pelo painel gera gasto e alerta no banco
+- [x] `V1__init.sql` (`orcamento`, `gasto_mensal`, `alerta`, `evento_processado`)
+- [x] Models e repositories
+- [x] `OrcamentoService` e `OrcamentoController` (RF09–RF11), com gasto e percentual
+- [x] `RegraAlerta`, `ContextoAvaliacao` e as três regras (RN12–RN14)
+- [x] Testes unitários de cada regra, incluindo as bordas da tabela CT10–CT14
+- [x] `AlertaService`: idempotência, atualização do gasto, aplicação das regras (RF12, RF13)
+- [x] `TransacaoEventListener` e `RabbitConfig`, com retry e DLQ (argumentos iguais aos do `definitions.json`)
+- [x] `AlertaController` (RF14, RF15)
+- [x] `CorsConfig`, `ApiExceptionHandler`. Pode copiar o de A, já que cada serviço tem sua cópia.
+- [x] Testes: `AlertaServiceTest` (evento duplicado, remoção com piso zero, receita ignorada). Também `OrcamentoServiceTest`, controllers e `TransacaoEventListenerTest`: 73 testes.
+- [x] `requests.http`
+- [x] Verificar: evento publicado pelo painel gera gasto e alerta no banco
 
 ## Fase 3 — Integração (A + B)
 
 - [x] **A** — `Dockerfile` dos dois serviços
-- [ ] **A + B** — `docker compose up -d --build` sobe tudo do zero. Lado A conferido em 28/11: depois de `docker compose down -v`, o build sem cache e a subida dos 5 containers funcionaram, e os dois `/actuator/health` responderam `UP`. Falta repetir com o `definitions.json` e o `alertas-service` de B.
+- [ ] **A + B** — `docker compose up -d --build` sobe tudo do zero. Lado A conferido em 28/11: depois de `docker compose down -v`, o build sem cache e a subida dos 5 containers funcionaram, e os dois `/actuator/health` responderam `UP`. Lado B conferido em 28/11 com o `definitions.json` carregado: os 5 containers sobem, o `alertas-service` conecta na fila sem `PRECONDITION_FAILED` e o Flyway cria o schema. Falta repetir a partir de `docker compose down -v`.
 - [x] **A** — Rodar CT01–CT06 (transações) ([10](10-testes-e-roteiro-demo.md)). O script `./infra/ct-transacoes.sh` roda os seis casos contra o compose e sai com código 1 se algum falhar. Todos passaram em 28/11.
-- [ ] **B** — Rodar CT07–CT18 e CT21–CT22 (alertas e eventos)
-- [ ] **A + B** — Rodar CT19 e CT20 (resiliência) juntos, já ensaiando a demo
+- [x] **B** — Rodar CT07–CT18 e CT21–CT22 (alertas e eventos). O script `./infra/ct-alertas.sh` roda os casos ponta a ponta (despesas pelo `transacoes-service`; CT17 e CT18 publicando pela API do painel). Os casos passaram em 28/11 (3 execuções seguidas), conferidos com uma cópia do roteiro em Python porque a máquina não tinha `jq`. Falta rodar o próprio `.sh` numa máquina com `jq`.
+- [ ] **A + B** — Rodar CT19 e CT20 (resiliência) juntos, já ensaiando a demo. Rodados uma vez por B em 28/11, os dois passaram: com o `alertas-service` parado, os `POST` responderam 201 em menos de 40 ms e os eventos foram processados ao religar. Com o `transacoes-service` parado, `/orcamentos` e `/alertas` responderam 200.
 
 ## Fase 4 — App Flutter
 
@@ -101,7 +101,7 @@ B começa as telas quando a base do app (as duas primeiras tarefas de A) estiver
 ## Fase 5 — Apresentação
 
 - [ ] **A** — Preencher a linha DIP da tabela "Arquivo" em [07](07-solid-e-padroes.md)
-- [ ] **B** — Preencher as linhas OCP, Strategy e Observer em [07](07-solid-e-padroes.md)
+- [x] **B** — Preencher as linhas OCP, Strategy e Observer em [07](07-solid-e-padroes.md)
 - [ ] **A + B** — Preencher "Dificuldades encontradas" em [10](10-testes-e-roteiro-demo.md), cada um com as suas
 - [ ] **A + B** — Cada um faz os slides das partes que vai falar
 - [ ] **A** — Consolidar os slides na ordem do roteiro
