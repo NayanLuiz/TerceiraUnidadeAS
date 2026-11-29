@@ -88,7 +88,11 @@ _Preencher durante a implementação, para o slide da apresentação._
 - **(A)** O Spring Boot 4 usa Jackson 3 (pacote `tools.jackson`). O conversor JSON do RabbitMQ é o `JacksonJsonMessageConverter`, e não o `Jackson2JsonMessageConverter` que aparece na maioria dos tutoriais.
 - **(A)** Para testar o produtor antes da fila de B existir, foi preciso criar uma fila temporária ligada a `transacao.*`. O RabbitMQ 4 recusa filas não duráveis, então a fila temporária precisou ser durável.
 - **(A)** Com o RabbitMQ parado, o `POST /transacoes` respondia 201, mas demorava cerca de 8 s, por causa da resolução de DNS do host `rabbitmq` dentro do Docker. A correção foi enviar os eventos numa thread separada: o `POST` responde sem esperar o broker.
--
+- **(A)** Por padrão, o produtor mandava o header `__TypeId__` com o nome da classe Java do `transacoes-service`. O `alertas-service` não tem essa classe. A correção foi tirar o header: o contrato entre os dois é só o JSON do doc 04.
+- **(A)** Um toque duplo em "remover" no app enviava dois `DELETE` ao mesmo tempo. Os dois passavam pela consulta e publicavam dois `TRANSACAO_REMOVIDA`, e o gasto seria subtraído duas vezes. A correção foi um `DELETE` condicional: só publica o evento quem de fato apagou a linha. O outro recebe 404.
+- **(A)** O Spring Initializr gerou o parent com a versão `4.2.0.RELEASE`, que não existe no Maven Central. O build só funcionou depois da troca para `4.2.0`.
+- **(A)** No Flutter Web não existe `dart:io`, então não dá para capturar `SocketException`. O `ApiClient` trata `http.ClientException` e o timeout, que funcionam no web e no mobile, e os dois serviços liberam CORS para o app.
+- **(B)** _Guga preenche as dele._
 
 ## Pontos de melhoria
 

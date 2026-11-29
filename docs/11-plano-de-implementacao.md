@@ -100,13 +100,15 @@ B começa as telas quando a base do app (as duas primeiras tarefas de A) estiver
 
 ## Fase 5 — Apresentação
 
-- [ ] **A** — Preencher a linha DIP da tabela "Arquivo" em [07](07-solid-e-padroes.md)
+- [x] **A** — Preencher a linha DIP da tabela "Arquivo" em [07](07-solid-e-padroes.md)
 - [ ] **B** — Preencher as linhas OCP, Strategy e Observer em [07](07-solid-e-padroes.md)
 - [ ] **A + B** — Preencher "Dificuldades encontradas" em [10](10-testes-e-roteiro-demo.md), cada um com as suas
 - [ ] **A + B** — Cada um faz os slides das partes que vai falar
 - [ ] **A** — Consolidar os slides na ordem do roteiro
 - [ ] **B** — Gravar vídeo da demo como plano B
 - [ ] **A + B** — Ensaiar o roteiro completo pelo menos uma vez, cronometrado
+
+Lado A feito em 28/11: linha DIP do doc 07 com arquivo e linha (e os trechos de código alinhados ao código real), dificuldades de A no doc 10 e o deck consolidado na ordem do roteiro, com notas do apresentador. O deck já tem rascunhos dos slides 3b, 4b e da coluna de dificuldades de B, feitos a partir dos docs 03, 04 e 07: B revisa e substitui. Faltam as tarefas de B e o ensaio.
 
 ## Definição de pronto
 
