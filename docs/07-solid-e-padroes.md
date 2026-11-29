@@ -6,7 +6,7 @@ O enunciado exige **pelo menos 1 princípio SOLID** e **pelo menos 1 padrão de 
 
 | Item | Tipo | Onde | Arquivo (preencher) |
 |---|---|---|---|
-| DIP — Dependency Inversion | SOLID | `TransacaoService` depende de `EventPublisher` | |
+| DIP — Dependency Inversion | SOLID | `TransacaoService` depende de `EventPublisher` | Abstração: [`EventPublisher.java:8`](../transacoes-service/src/main/java/br/ufrn/pdm/transacoes/messaging/EventPublisher.java#L8). Uso: [`TransacaoService.java:35`](../transacoes-service/src/main/java/br/ufrn/pdm/transacoes/services/TransacaoService.java#L35) (campo), linhas 81 e 109 (publicação). Implementação: [`RabbitEventPublisher.java:18`](../transacoes-service/src/main/java/br/ufrn/pdm/transacoes/messaging/RabbitEventPublisher.java#L18). Teste: [`FakeEventPublisher.java:7`](../transacoes-service/src/test/java/br/ufrn/pdm/transacoes/messaging/FakeEventPublisher.java#L7), usado em [`TransacaoServiceTest.java:57`](../transacoes-service/src/test/java/br/ufrn/pdm/transacoes/services/TransacaoServiceTest.java#L57) |
 | OCP — Open/Closed | SOLID | `AlertaService` aceita novas `RegraAlerta` sem mudar | |
 | Strategy | Padrão | Regras de alerta intercambiáveis | |
 | Observer (publish/subscribe) | Padrão | Produtor e consumidor desacoplados pelo RabbitMQ | |
@@ -31,20 +31,20 @@ public interface EventPublisher {
 @Component
 public class RabbitEventPublisher implements EventPublisher {
 
-    private static final String EXCHANGE = "financas.events";
     private final RabbitTemplate rabbitTemplate;
+    private final TaskExecutor executor;   // thread única "eventos-" (RabbitConfig)
 
-    public RabbitEventPublisher(RabbitTemplate rabbitTemplate) {
+    public RabbitEventPublisher(RabbitTemplate rabbitTemplate,
+                                @Qualifier(RabbitConfig.EXECUTOR_EVENTOS) TaskExecutor executor) {
         this.rabbitTemplate = rabbitTemplate;
+        this.executor = executor;
     }
 
     @Override
     public void publicar(TransacaoEvent evento) {
-        String routingKey = switch (evento.tipo()) {
-            case TRANSACAO_CRIADA -> "transacao.criada";
-            case TRANSACAO_REMOVIDA -> "transacao.removida";
-        };
-        rabbitTemplate.convertAndSend(EXCHANGE, routingKey, evento);
+        // O POST não espera o broker. Falhas vão para o log e não quebram o 201.
+        executor.execute(() -> rabbitTemplate.convertAndSend(
+                RabbitConfig.EXCHANGE, evento.tipo().routingKey(), evento));
     }
 }
 ```
@@ -56,28 +56,31 @@ public class TransacaoService {
 
     private final TransacaoRepository transacaoRepository;
     private final ContaRepository contaRepository;
-    private final EventPublisher eventPublisher;   // abstração, não RabbitTemplate
+    private final EventPublisher eventPublisher;   // abstração, não RabbitTemplate (DIP)
+    private final Clock clock;
 
     public TransacaoService(TransacaoRepository transacaoRepository,
                             ContaRepository contaRepository,
-                            EventPublisher eventPublisher) {
-        this.transacaoRepository = transacaoRepository;
-        this.contaRepository = contaRepository;
-        this.eventPublisher = eventPublisher;
+                            EventPublisher eventPublisher,
+                            Clock clock) {
+        ...
     }
 
-    public Transacao criar(Long usuarioId, NovaTransacao dados) {
-        // valida RN01–RN04, salva, depois publica
+    public Transacao criar(Long usuarioId, NovaTransacaoRequest dados) {
+        // valida RN01–RN04, salva (commit) e só depois publica
         ...
-        eventPublisher.publicar(TransacaoEvent.criada(salva));
+        eventPublisher.publicar(TransacaoEvent.criada(salva, agora));
         return salva;
     }
 }
 ```
 
+Os trechos acima estão resumidos. O tratamento de erro completo (`TaskRejectedException` e `AmqpException` vão para o log) está no arquivo real.
+
 **Como demonstrar.**
 
-- No teste unitário, o service recebe um `FakeEventPublisher`, que guarda os eventos numa lista. O teste verifica que o evento foi publicado sem nenhum RabbitMQ rodando.
+- No teste unitário, o service recebe um `FakeEventPublisher`, que guarda os eventos numa lista. O teste verifica que o evento foi publicado sem nenhum RabbitMQ rodando (`TransacaoServiceTest`, por exemplo `criarSalvaEPublicaTransacaoCriadaComOsDadosDaTransacao` e `publicaSoDepoisDeSalvar`).
+- Para ver na hora: `cd transacoes-service && ./mvnw test -Dtest=TransacaoServiceTest`. Passa com o RabbitMQ desligado.
 - Trocar para Kafka seria criar `KafkaEventPublisher implements EventPublisher`, sem tocar no `TransacaoService`.
 
 ---
