@@ -1,0 +1,17 @@
+name: financas_app
+description: App Flutter do projeto Finanças + Alertas (consome transacoes-service e alertas-service).
+publish_to: none
+version: 1.0.0
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  http: ^1.2.0
+
+flutter:
+  uses-material-design: true

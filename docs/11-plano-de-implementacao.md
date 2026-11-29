@@ -89,14 +89,14 @@ O contrato do evento ([04](04-comunicacao-eventos.md)) e as APIs ([05](05-apis.m
 
 ## Fase 4 — App Flutter
 
-- [ ] **A** — Projeto em `app-flutter/`, navegação inferior, URLs via `--dart-define`
-- [ ] **A** — Cliente HTTP base com timeout e erro "serviço indisponível" (RF17), usado pelas duas APIs
-- [ ] **A** — `TransacoesApi` + tela Contas (lista com saldo + cadastro)
-- [ ] **A** — Tela Transações (lista do mês + formulário + remover)
-- [ ] **B** — `AlertasApi` + tela Orçamentos (lista com barra de progresso + cadastro/edição)
-- [ ] **B** — Tela Alertas (lista, marcar como lido, contador de não lidos na navegação)
+- [x] **A** — Projeto em `app-flutter/`, navegação inferior, URLs via `--dart-define`
+- [x] **A** — Cliente HTTP base com timeout e erro "serviço indisponível" (RF17), usado pelas duas APIs
+- [x] **A** — `TransacoesApi` + tela Contas (lista com saldo + cadastro)
+- [x] **A** — Tela Transações (lista do mês + formulário + remover)
+- [x] **B** — `AlertasApi` + tela Orçamentos (lista com barra de progresso + cadastro/edição)
+- [x] **B** — Tela Alertas (lista, marcar como lido, contador de não lidos na navegação)
 
-B começa as telas quando a base do app (as duas primeiras tarefas de A) estiver na `main`.
+Versão rápida feita de uma vez em 28/11, sem testes e ainda não executada (a máquina não tinha Flutter). Simplificação em relação ao doc 08: sem a camada `repositories/` nem ViewModels, cada tela chama a API direto. Como rodar em `app-flutter/README.md`.
 
 ## Fase 5 — Apresentação
 
