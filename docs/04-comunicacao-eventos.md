@@ -154,12 +154,12 @@ spring:
         default-requeue-rejected: false
         retry:
           enabled: true
-          max-attempts: 3
+          max-retries: 2        # 1ª tentativa + 2 retentativas
           initial-interval: 1000ms
           multiplier: 2.0
 ```
 
-- 3 tentativas, com espera de 1 s e depois 2 s.
+- 3 tentativas, com espera de 1 s e depois 2 s. No Spring Boot 4 a propriedade é `max-retries` (retentativas, sem contar a primeira). A antiga `max-attempts` é ignorada.
 - Depois disso a mensagem é rejeitada sem requeue e o RabbitMQ a encaminha para `financas.dlx` → `alertas.transacoes.dlq`.
 - Concorrência 1 mantém a ordem de chegada e evita corrida na atualização de `gasto_mensal`.
 

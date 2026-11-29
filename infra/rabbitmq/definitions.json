@@ -1,0 +1,88 @@
+{
+  "rabbit_version": "4.4.1",
+  "rabbitmq_version": "4.4.1",
+  "users": [
+    {
+      "hashing_algorithm": "rabbit_password_hashing_sha256",
+      "limits": {},
+      "name": "financas",
+      "password_hash": "4flVvwia98TQOQduzyga/4ljp4xdajz4knrsHEoCBwsko5WP",
+      "tags": [
+        "administrator"
+      ]
+    }
+  ],
+  "vhosts": [
+    {
+      "name": "/"
+    }
+  ],
+  "permissions": [
+    {
+      "configure": ".*",
+      "read": ".*",
+      "user": "financas",
+      "vhost": "/",
+      "write": ".*"
+    }
+  ],
+  "exchanges": [
+    {
+      "arguments": {},
+      "auto_delete": false,
+      "durable": true,
+      "name": "financas.events",
+      "type": "topic",
+      "vhost": "/"
+    },
+    {
+      "arguments": {},
+      "auto_delete": false,
+      "durable": true,
+      "name": "financas.dlx",
+      "type": "fanout",
+      "vhost": "/"
+    }
+  ],
+  "queues": [
+    {
+      "arguments": {
+        "x-dead-letter-exchange": "financas.dlx",
+        "x-queue-type": "classic"
+      },
+      "auto_delete": false,
+      "durable": true,
+      "name": "alertas.transacoes",
+      "type": "classic",
+      "vhost": "/"
+    },
+    {
+      "arguments": {
+        "x-queue-type": "classic"
+      },
+      "auto_delete": false,
+      "durable": true,
+      "name": "alertas.transacoes.dlq",
+      "type": "classic",
+      "vhost": "/"
+    }
+  ],
+  "bindings": [
+    {
+      "arguments": {},
+      "destination": "alertas.transacoes",
+      "destination_type": "queue",
+      "routing_key": "transacao.*",
+      "source": "financas.events",
+      "vhost": "/"
+    },
+    {
+      "arguments": {},
+      "destination": "alertas.transacoes.dlq",
+      "destination_type": "queue",
+      "routing_key": "",
+      "source": "financas.dlx",
+      "vhost": "/"
+    }
+  ]
+}

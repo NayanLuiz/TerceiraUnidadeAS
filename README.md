@@ -8,7 +8,7 @@ Aplicação de finanças pessoais construída em **arquitetura de microsserviço
 
 Os serviços se comunicam **de forma assíncrona via RabbitMQ**: toda transação criada ou removida vira um evento que o serviço de alertas consome. Nenhum serviço chama o outro por HTTP, e cada um tem seu próprio banco PostgreSQL. Por isso qualquer um dos dois pode ficar fora do ar sem derrubar o outro.
 
-> **Status:** Fase 0 em andamento. Os esqueletos dos dois serviços e o `docker-compose.yml` estão prontos. Falta a topologia do RabbitMQ (`infra/rabbitmq/`). Entrega: **30/11/2026**.
+> **Status:** os dois serviços e a topologia do RabbitMQ estão prontos e testados (CT01–CT22 passando). O app Flutter (`app-flutter/`) tem uma primeira versão, ainda não executada. Falta a apresentação (Fase 5). Entrega: **30/11/2026**.
 > Enunciado original: [docs/PROJETO_FINAL__ARQUITETURA_-_Google_Docs.pdf](docs/PROJETO_FINAL__ARQUITETURA_-_Google_Docs.pdf)
 
 ## Grupo

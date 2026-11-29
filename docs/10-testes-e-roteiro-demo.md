@@ -8,7 +8,7 @@
 | Unitário — services | `TransacaoService` com `FakeEventPublisher`. `AlertaService` com repositories mockados. | JUnit 5 + Mockito |
 | Controller | Validação de entrada, status HTTP, formato de erro | `@WebMvcTest` + MockMvc |
 | Integração (opcional) | Serviço + Postgres + RabbitMQ reais | Testcontainers |
-| Manual / aceitação | Cenários abaixo via `requests.http`, curl ou app. CT01–CT06 também rodam em `./infra/ct-transacoes.sh`. | — |
+| Manual / aceitação | Cenários abaixo via `requests.http`, curl ou app. CT01–CT06 também rodam em `./infra/ct-transacoes.sh`, e CT05, CT07–CT18, CT21 e CT22 em `./infra/ct-alertas.sh`. | — |
 
 Meta mínima (RNF10): todas as regras e os dois services principais cobertos por testes unitários.
 
@@ -72,7 +72,7 @@ Valores pensados para disparar cada alerta de forma isolada:
 6. **Derrubar os alertas:** `docker compose stop alertas-service`.
    - No app, a tela Alertas mostra "serviço indisponível" e Transações continua funcionando.
 7. Lançar a despesa "Padaria" de R$ 250,00. Responde normalmente.
-   - No painel do RabbitMQ, a fila `alertas.transacoes` mostra **1 mensagem pronta**.
+   - No painel do RabbitMQ, a fila `alertas.transacoes` mostra **1 mensagem pronta**. O painel atualiza as estatísticas a cada 5 s, então espere um pouco antes de mostrar.
 8. **Religar:** `docker compose start alertas-service`.
    - No log aparece o evento processado, e a fila volta a 0.
    - No app, orçamento a 107% e alerta **TETO_ESTOURADO**.
@@ -88,6 +88,10 @@ _Preencher durante a implementação, para o slide da apresentação._
 - **(A)** O Spring Boot 4 usa Jackson 3 (pacote `tools.jackson`). O conversor JSON do RabbitMQ é o `JacksonJsonMessageConverter`, e não o `Jackson2JsonMessageConverter` que aparece na maioria dos tutoriais.
 - **(A)** Para testar o produtor antes da fila de B existir, foi preciso criar uma fila temporária ligada a `transacao.*`. O RabbitMQ 4 recusa filas não duráveis, então a fila temporária precisou ser durável.
 - **(A)** Com o RabbitMQ parado, o `POST /transacoes` respondia 201, mas demorava cerca de 8 s, por causa da resolução de DNS do host `rabbitmq` dentro do Docker. A correção foi enviar os eventos numa thread separada: o `POST` responde sem esperar o broker.
+- **(B)** No Spring Boot 4, a propriedade de retry do listener mudou de `max-attempts` para `max-retries`, que não conta a primeira tentativa. A antiga é ignorada sem erro na subida: o JSON quebrado do CT18 era tentado 4 vezes em vez de 3. O valor certo é `max-retries: 2`.
+- **(B)** `ano_mes` é `CHAR(7)` no banco, e o Hibernate com `ddl-auto: validate` espera `VARCHAR` para `String`. Foi preciso `@JdbcTypeCode(SqlTypes.CHAR)` no campo.
+- **(B)** Idempotência: gravar `evento_processado` com `save()` e capturar a violação de PK marcaria a transação para rollback. A solução foi `INSERT ... ON CONFLICT DO NOTHING`, que devolve 0 linhas para evento repetido.
+- **(B)** O consumidor lê o corpo da mensagem como bytes e converte o JSON ele mesmo. Assim aceita eventos publicados à mão pelo painel, sem `content_type` nem `__TypeId__` (CT17).
 -
 
 ## Pontos de melhoria

@@ -50,17 +50,19 @@ TerceiraUnidadePDM/
 │       │   │   ├── services/               # OrcamentoService, AlertaService (processa eventos e aplica regras)
 │       │   │   ├── repositories/           # OrcamentoRepository, AlertaRepository, GastoMensalRepository, EventoProcessadoRepository
 │       │   │   ├── models/                 # Orcamento, Alerta, TipoAlerta, GastoMensal, GastoMensalId, EventoProcessado, Categoria, Natureza
-│       │   │   ├── dto/                    # NovoOrcamentoRequest, OrcamentoResponse, AlertaResponse
-│       │   │   ├── rules/                  # RegraAlerta, ContextoAvaliacao, ProximoDoTetoRule, TetoEstouradoRule, GastoAltoRule
+│       │   │   ├── dto/                    # NovoOrcamentoRequest, AlterarOrcamentoRequest, OrcamentoResponse, AlertaResponse, ErroCampo
+│       │   │   ├── rules/                  # RegraAlerta, ContextoAvaliacao, ProximoDoTetoRule, TetoEstouradoRule, GastoAltoRule, Moeda
 │       │   │   ├── messaging/              # TransacaoEventListener, TransacaoEvent, TipoEvento
-│       │   │   ├── exceptions/
-│       │   │   └── config/                 # RabbitConfig, CorsConfig
+│       │   │   ├── exceptions/             # RecursoNaoEncontradoException, RegraNegocioException, ConflitoException
+│       │   │   └── config/                 # RabbitConfig, CorsConfig, ClockConfig
 │       │   └── resources/
 │       │       ├── application.yml
 │       │       └── database/migration/     # V1__init.sql
 │       └── test/java/br/ufrn/pdm/alertas/
-│           ├── rules/                      # um teste por regra
-│           └── services/                   # AlertaServiceTest (idempotência, totais, regras aplicadas)
+│           ├── rules/                      # um teste por regra, MoedaTest
+│           ├── services/                   # AlertaServiceTest (idempotência, totais, regras aplicadas), OrcamentoServiceTest
+│           ├── controllers/                # OrcamentoControllerTest, AlertaControllerTest (@WebMvcTest)
+│           └── messaging/                  # TransacaoEventListenerTest (leitura do contrato, mensagens inválidas)
 └── app-flutter/
     ├── pubspec.yaml
     └── lib/
