@@ -23,7 +23,7 @@ class _ContasPageState extends State<ContasPage> {
     _carregar();
   }
 
-  void _carregar() => setState(() => _future = widget.api.contas());
+  void _carregar() => setState(() { _future = widget.api.contas(); });
 
   Future<void> _nova() async {
     final form = GlobalKey<FormState>();

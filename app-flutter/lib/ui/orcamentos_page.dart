@@ -24,7 +24,7 @@ class _OrcamentosPageState extends State<OrcamentosPage> {
     _carregar();
   }
 
-  void _carregar() => setState(() => _future = widget.api.orcamentos(anoMes(_mes)));
+  void _carregar() => setState(() { _future = widget.api.orcamentos(anoMes(_mes)); });
 
   /// Cadastro (orcamento == null) ou alteração do limite.
   Future<void> _editar([Orcamento? orcamento]) async {
