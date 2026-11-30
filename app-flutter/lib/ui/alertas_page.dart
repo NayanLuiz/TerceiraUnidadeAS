@@ -27,7 +27,7 @@ class _AlertasPageState extends State<AlertasPage> {
   }
 
   void _carregar() {
-    setState(() => _future = widget.api.alertas(naoLidos: _somenteNaoLidos));
+    setState(() { _future = widget.api.alertas(naoLidos: _somenteNaoLidos); });
     widget.onAlterado();
   }
 

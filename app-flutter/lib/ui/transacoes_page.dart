@@ -26,7 +26,7 @@ class _TransacoesPageState extends State<TransacoesPage> {
     _carregar();
   }
 
-  void _carregar() => setState(() => _future = _buscar());
+  void _carregar() => setState(() { _future = _buscar(); });
 
   Future<_Dados> _buscar() async {
     final resultados = await Future.wait([widget.api.transacoes(anoMes(_mes)), widget.api.contas()]);

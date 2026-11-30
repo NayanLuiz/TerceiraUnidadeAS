@@ -70,7 +70,6 @@ confere() {
   fi
 }
 
-ok() { "$@" && echo true || echo false; }
 
 uuid() {
   { uuidgen 2>/dev/null || cat /proc/sys/kernel/random/uuid; } | tr 'A-Z' 'a-z'
@@ -169,45 +168,46 @@ orcamento ALIMENTACAO 100000; primeiro=$STATUS
 orcamento ALIMENTACAO 100000; segundo=$STATUS
 orcamento SALARIO 100000; salario=$STATUS
 confere CT22 "segundo orçamento em ALIMENTACAO responde 409 (respostas: $primeiro, $segundo; SALARIO: $salario)" \
-  "$(ok [[ "$primeiro" == 201 && "$segundo" == 409 && "$salario" == 400 ]])"
+  "$([[ "$primeiro" == 201 && "$segundo" == 409 && "$salario" == 400 ]] && echo true || echo false)"
 
 # CT07 — despesa de 25000 com limite 100000: gasto 25000, percentual 25, nenhum alerta.
 despesa ALIMENTACAO 25000; t07=$TID
 espera_gasto ALIMENTACAO 25000; ct07_gasto=$?
 percentual="$(campo '.[] | select(.categoria == "ALIMENTACAO") | .percentual')"
 confere CT07 "despesa 25000 deixa gastoCentavos 25000 e percentual 25 (gasto: $GASTO, percentual: $percentual)" \
-  "$(ok [[ $ct07_gasto == 0 && "$percentual" == 25 && -z "$(alertas_de "$t07")" ]])"
+  "$([[ $ct07_gasto == 0 && "$percentual" == 25 && -z "$(alertas_de "$t07")" ]] && echo true || echo false)"
 
 # CT08 — receita de 50000 não conta. Depois dela, uma despesa de 28000 tem que levar o gasto a 53000.
 transacao RECEITA ALIMENTACAO 50000
 despesa ALIMENTACAO 28000
 espera_gasto ALIMENTACAO 53000
 confere CT08 "receita 50000 em ALIMENTACAO não muda o gasto (gasto após receita + despesa 28000: $GASTO)" \
-  "$(ok [[ "$GASTO" == 53000 ]])"
+  "$([[ "$GASTO" == 53000 ]] && echo true || echo false)"
 
 # CT10 — de 53% para 82%: um alerta PROXIMO_DO_TETO.
 despesa ALIMENTACAO 29000; t10=$TID
 espera_gasto ALIMENTACAO 82000
 a10="$(alertas_de "$t10")"
 confere CT10 "despesa 29000 leva a 82% e gera só PROXIMO_DO_TETO (alertas: ${a10:-nenhum})" \
-  "$(ok [[ "$GASTO" == 82000 && "$a10" == PROXIMO_DO_TETO ]])"
+  "$([[ "$GASTO" == 82000 && "$a10" == PROXIMO_DO_TETO ]] && echo true || echo false)"
+requisicao GET "$ALERTAS/alertas" "$USUARIO" # alertas_de roda em subshell e não atualiza CORPO
 mensagem="$(campo "[.[] | select(.transacaoId == $t10)][0].mensagem")"
 confere RN19 "mensagem do alerta em português com reais: \"$mensagem\"" \
-  "$(ok [[ "$mensagem" == "Alimentação passou de 80% do orçamento: R\$ 820,00 de R\$ 1.000,00." ]])"
+  "$([[ "$mensagem" == "Alimentação passou de 80% do orçamento: R\$ 820,00 de R\$ 1.000,00." ]] && echo true || echo false)"
 
 # CT11 — de 82% para 107%: um alerta TETO_ESTOURADO.
 despesa ALIMENTACAO 25000; t11=$TID
 espera_gasto ALIMENTACAO 107000
 a11="$(alertas_de "$t11")"
 confere CT11 "despesa 25000 leva a 107% e gera só TETO_ESTOURADO (alertas: ${a11:-nenhum})" \
-  "$(ok [[ "$GASTO" == 107000 && "$a11" == TETO_ESTOURADO ]])"
+  "$([[ "$GASTO" == 107000 && "$a11" == TETO_ESTOURADO ]] && echo true || echo false)"
 
 # CT15 — remover a despesa de 25000: gasto volta a 82000 e os alertas continuam lá (RN16).
 requisicao DELETE "$TRANSACOES/transacoes/$t11" "$USUARIO"; remocao=$STATUS
 espera_gasto ALIMENTACAO 82000
 a15="$(alertas_de "$t11")"
 confere CT15 "remover a despesa de 25000 baixa o gasto para 82000 e mantém o alerta (DELETE: $remocao, gasto: $GASTO, alertas: ${a15:-nenhum})" \
-  "$(ok [[ "$remocao" == 204 && "$GASTO" == 82000 && "$a15" == TETO_ESTOURADO ]])"
+  "$([[ "$remocao" == 204 && "$GASTO" == 82000 && "$a15" == TETO_ESTOURADO ]] && echo true || echo false)"
 
 # CT12 — pulo direto de 70% para 110%: TETO_ESTOURADO e GASTO_ALTO, sem PROXIMO_DO_TETO.
 orcamento MORADIA 100000
@@ -217,7 +217,7 @@ despesa MORADIA 40000; t12=$TID
 espera_gasto MORADIA 110000
 a12="$(alertas_de "$t12")"
 confere CT12 "de 70% para 110% gera GASTO_ALTO e TETO_ESTOURADO (alertas: ${a12:-nenhum})" \
-  "$(ok [[ "$GASTO" == 110000 && "$a12" == GASTO_ALTO,TETO_ESTOURADO ]])"
+  "$([[ "$GASTO" == 110000 && "$a12" == GASTO_ALTO,TETO_ESTOURADO ]] && echo true || echo false)"
 
 # CT13 — despesa única de 30% do limite: GASTO_ALTO (inclusivo).
 orcamento SAUDE 100000
@@ -225,7 +225,7 @@ despesa SAUDE 30000; t13=$TID
 espera_gasto SAUDE 30000
 a13="$(alertas_de "$t13")"
 confere CT13 "despesa única de 30000 gera só GASTO_ALTO (alertas: ${a13:-nenhum})" \
-  "$(ok [[ "$a13" == GASTO_ALTO ]])"
+  "$([[ "$a13" == GASTO_ALTO ]] && echo true || echo false)"
 
 # CT14 — de 50% para 80% exatos com uma despesa de 30%: PROXIMO_DO_TETO e GASTO_ALTO.
 orcamento TRANSPORTE 100000
@@ -236,7 +236,7 @@ despesa TRANSPORTE 30000; t14=$TID
 espera_gasto TRANSPORTE 80000
 a14="$(alertas_de "$t14")"
 confere CT14 "de 50% para 80% exatos gera GASTO_ALTO e PROXIMO_DO_TETO (alertas: ${a14:-nenhum})" \
-  "$(ok [[ "$GASTO" == 80000 && "$a14" == GASTO_ALTO,PROXIMO_DO_TETO ]])"
+  "$([[ "$GASTO" == 80000 && "$a14" == GASTO_ALTO,PROXIMO_DO_TETO ]] && echo true || echo false)"
 
 # CT09 — despesa em LAZER sem orçamento: nenhum alerta, e o orçamento criado depois já mostra o gasto (RN10).
 # O orçamento só pode ser criado depois que o evento da despesa foi consumido; senão as regras rodam com
@@ -248,7 +248,7 @@ orcamento LAZER 100000; criado=$STATUS
 espera_gasto LAZER 90000
 a09="$(alertas_de "$t09")"
 confere CT09 "despesa sem orçamento não gera alerta e o orçamento novo já mostra 90000 (POST: $criado, gasto: $GASTO, alertas: ${a09:-nenhum})" \
-  "$(ok [[ "$criado" == 201 && "$GASTO" == 90000 && -z "$a09" ]])"
+  "$([[ "$criado" == 201 && "$GASTO" == 90000 && -z "$a09" ]] && echo true || echo false)"
 
 # CT16 — despesa com data do mês anterior soma lá, não no mês atual (RN09).
 orcamento EDUCACAO 100000
@@ -256,7 +256,7 @@ despesa EDUCACAO 12000 "$FIM_MES_ANTERIOR"
 espera_gasto EDUCACAO 12000 "$MES_ANTERIOR"; anterior=$GASTO
 espera_gasto EDUCACAO 0 "$MES"; atual=$GASTO
 confere CT16 "despesa de $FIM_MES_ANTERIOR soma em $MES_ANTERIOR ($anterior) e não em $MES ($atual)" \
-  "$(ok [[ "$anterior" == 12000 && "$atual" == 0 ]])"
+  "$([[ "$anterior" == 12000 && "$atual" == 0 ]] && echo true || echo false)"
 
 # CT17 — mesmo evento publicado duas vezes: soma uma vez só. Um terceiro evento serve de marcador:
 # a fila tem consumidor único, então quando ele aparece no gasto os dois anteriores já passaram.
@@ -267,7 +267,7 @@ r2="$(publicar "$(evento "$repetido" OUTROS 5000)")"
 r3="$(publicar "$(evento "$(uuid)" OUTROS 1)")"
 espera_gasto OUTROS 5001
 confere CT17 "evento duplicado soma uma vez só (roteado: $r1/$r2/$r3, gasto esperado 5001: $GASTO)" \
-  "$(ok [[ "$r1$r2$r3" == truetruetrue && "$GASTO" == 5001 ]])"
+  "$([[ "$r1$r2$r3" == truetruetrue && "$GASTO" == 5001 ]] && echo true || echo false)"
 
 # CT18 — JSON quebrado vai para a DLQ depois das tentativas, e a fila segue processando.
 dlq_antes="$(mensagens_dlq)"
@@ -278,7 +278,7 @@ dlq_depois="$(mensagens_dlq)"
 publicar "$(evento "$(uuid)" OUTROS 1)" >/dev/null
 espera_gasto OUTROS 5002
 confere CT18 "JSON quebrado vai para alertas.transacoes.dlq ($dlq_antes → $dlq_depois) e o evento seguinte é processado (gasto: $GASTO)" \
-  "$(ok [[ "$dlq_depois" -gt "$dlq_antes" && "$GASTO" == 5002 ]])"
+  "$([[ "$dlq_depois" -gt "$dlq_antes" && "$GASTO" == 5002 ]] && echo true || echo false)"
 
 # CT21 — marcar como lido: 204, some de ?naoLidos=true, e marcar de novo continua 204.
 requisicao GET "$ALERTAS/alertas" "$USUARIO"
@@ -289,7 +289,7 @@ requisicao GET "$ALERTAS/alertas?naoLidos=true" "$USUARIO"
 ainda="$(campo "[.[] | select(.id == ${alerta:-0})] | length")"
 requisicao PATCH "$ALERTAS/alertas/$alerta/lido" "$((USUARIO + 1))"; outro=$STATUS
 confere CT21 "PATCH /alertas/$alerta/lido responde 204 duas vezes e o alerta some dos não lidos (PATCH: $p1, $p2; outro usuário: $outro)" \
-  "$(ok [[ -n "$alerta" && "$p1" == 204 && "$p2" == 204 && "$ainda" == 0 && "$outro" == 404 ]])"
+  "$([[ -n "$alerta" && "$p1" == 204 && "$p2" == 204 && "$ainda" == 0 && "$outro" == 404 ]] && echo true || echo false)"
 
 echo
 if ((falhas)); then
